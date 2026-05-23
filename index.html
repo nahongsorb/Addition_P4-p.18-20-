@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบฝึกหัด: หาผลบวก</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&display=swap');
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            margin: 0;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            max-width: 900px;
+            width: 100%;
+            position: relative;
+            display: none; 
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1, h2 {
+            font-size: 22px;
+            margin: 0;
+            color: #222;
+        }
+        
+        h1 { margin-bottom: 30px; }
+        h2 { margin-bottom: 20px; }
+
+        /* --- สไตล์หน้าแรก (Start Page) --- */
+        .start-content, .summary-content {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .start-content h1 {
+            font-size: 28px;
+            color: #007bff;
+        }
+
+        .name-input-group {
+            margin: 30px 0;
+        }
+
+        .name-input-group input {
+            width: 100%;
+            max-width: 400px;
+            font-size: 20px;
+            padding: 12px 15px;
+            text-align: center;
+            border-radius: 8px;
+            border: 2px solid #ccc;
+        }
+
+        .name-input-group input:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 8px rgba(0,123,255,0.2);
+            outline: none;
+        }
+
+        .btn-primary {
+            padding: 15px 40px;
+            font-size: 20px;
+            font-family: 'Sarabun', sans-serif;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: 600;
+            box-shadow: 0 4px 6px rgba(0,123,255,0.2);
+        }
+
+        .btn-primary:hover { background-color: #0056b3; }
+
+        /* --- สไตล์หน้าสรุป (Summary Page) --- */
+        .summary-content h1 {
+            font-size: 36px;
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+
+        .summary-details {
+            font-size: 22px;
+            margin-top: 30px;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 12px;
+            display: inline-block;
+            text-align: left;
+            line-height: 1.8;
+            border: 1px solid #e9ecef;
+        }
+
+        .score-highlight {
+            font-size: 32px;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        /* --- สไตล์หัวกระดาษหน้าข้อสอบ --- */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #e9ecef;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .student-name-display { color: #0056b3; }
+
+        /* --- การนำทาง (Navigation Buttons) --- */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            gap: 15px;
+            border-top: 2px dashed #ddd;
+            padding-top: 25px;
+        }
+        
+        .nav-buttons.single-btn {
+            justify-content: flex-end;
+        }
+
+        .btn-secondary {
+            padding: 12px 24px;
+            font-size: 18px;
+            font-family: 'Sarabun', sans-serif;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .btn-secondary:hover { background-color: #5a6268; }
+
+        .btn-next {
+            padding: 12px 24px;
+            font-size: 18px;
+            font-family: 'Sarabun', sans-serif;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .btn-next:hover { background-color: #0056b3; }
+
+        .submit-btn {
+            padding: 12px 24px; font-size: 18px;
+            font-family: 'Sarabun', sans-serif; background-color: #28a745;
+            color: white; border: none; border-radius: 8px; cursor: pointer;
+            font-weight: 600; box-shadow: 0 4px 6px rgba(40,167,69,0.2); transition: 0.3s;
+        }
+        .submit-btn:hover { background-color: #218838; }
+
+        /* --- สไตล์แบบฝึกหัดส่วนที่ 1 --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-container { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 500px) {
+            .grid-container { grid-template-columns: 1fr; }
+        }
+
+        .problem {
+            position: relative; display: flex; flex-direction: column;
+            align-items: flex-end; font-size: 20px; padding-right: 30px; 
+        }
+
+        .problem-number { position: absolute; left: 0; top: 0; font-weight: 600; }
+        .row { display: block; text-align: right; width: 140px; position: relative; letter-spacing: 1px; }
+        .operator { position: absolute; right: -25px; bottom: 3px; }
+        .line { border-bottom: 1px solid #000; padding-bottom: 5px; margin-bottom: 5px; }
+
+        .input-container {
+            margin-top: 5px; position: relative; width: 140px; 
+            padding-bottom: 5px; border-bottom: 4px double #000; 
+        }
+        .input-container input { width: 100%; }
+
+        /* --- สไตล์แบบฝึกหัดส่วนที่ 2 --- */
+        .equation-row {
+            font-size: 20px; margin-bottom: 15px; display: flex;
+            align-items: center; flex-wrap: wrap; gap: 10px;
+        }
+
+        .question-list { font-size: 18px; line-height: 2.2; padding-left: 20px; }
+        .question-list li { margin-bottom: 15px; }
+
+        /* --- สไตล์แบบฝึกหัดส่วนที่ 3 --- */
+        .comp-item {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            font-size: 20px;
+            margin-bottom: 25px;
+            padding-left: 20px;
+            position: relative;
+        }
+        .comp-item .problem-number {
+            position: absolute;
+            left: -10px;
+        }
+        .comp-math {
+            width: 170px;
+            text-align: center;
+        }
+        .comp-select {
+            width: 80px;
+            text-align: center;
+            font-size: 20px;
+            padding: 5px;
+            cursor: pointer;
+        }
+
+        /* --- สไตล์ Input รวม --- */
+        input[type="text"], select {
+            font-size: 18px; font-family: 'Sarabun', sans-serif;
+            border: 1px solid #ccc; border-radius: 4px; padding: 4px 8px;
+            box-sizing: border-box; outline: none; transition: all 0.3s;
+        }
+        input.number-input { text-align: right; }
+        .inline-input { width: 120px; text-align: center; }
+        .large-input { width: 180px; }
+
+        input:focus, select:focus { border-color: #007bff; box-shadow: 0 0 5px rgba(0,123,255,0.3); }
+
+        .correct { background-color: #d4edda; border-color: #28a745; color: #155724; }
+        .incorrect { background-color: #f8d7da; border-color: #dc3545; color: #721c24; }
+
+        /* --- สไตล์ปุ่มตรวจรายข้อ --- */
+        .btn-wrapper {
+            display: flex; align-items: center; justify-content: flex-end;
+            gap: 8px; margin-top: 12px; width: 100%;
+        }
+
+        .check-btn-small {
+            padding: 5px 12px; font-size: 16px; font-family: 'Sarabun', sans-serif;
+            background-color: #17a2b8; color: white; border: none;
+            border-radius: 6px; cursor: pointer; transition: 0.3s;
+        }
+        .check-btn-small:hover { background-color: #138496; }
+
+        .click-count {
+            font-size: 14px; color: #555; background-color: #f1f3f5;
+            padding: 4px 10px; border-radius: 20px; border: 1px solid #dee2e6;
+            white-space: nowrap; margin-left: 5px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="page-start" class="container active">
+        <div class="start-content">
+            <h1>แบบฝึกหัด: หาผลบวก</h1>
+            <p style="font-size: 20px; color: #555;">กรุณากรอกชื่อเล่น ก่อนเริ่มทำแบบฝึกหัด</p>
+            
+            <div class="name-input-group">
+                <input type="text" id="studentNameInput" placeholder="ชื่อเล่น" autofocus>
+            </div>
+            
+            <button class="btn-primary" onclick="startQuiz()">เริ่มทำแบบฝึกหัด</button>
+        </div>
+    </div>
+
+
+    <div id="page-quiz-1" class="container">
+        
+        <div class="quiz-header">
+            <span class="student-name-display">ชื่อเล่น: <span class="displayStudentName"></span></span>
+            <span>📝 ใบงานคณิตศาสตร์ (หน้า 1/3)</span>
+        </div>
+
+        <h1>1. หาผลบวกของจำนวนต่อไปนี้</h1>
+        
+        <div class="grid-container">
+            <div class="problem">
+                <span class="problem-number">1.</span>
+                <div class="row">105,689</div>
+                <div class="row line">34,867 <span class="operator">+</span></div>
+                <div class="input-container">
+                    <input type="text" class="number-input" data-type="number" data-answer="140556" placeholder="คำตอบ">
+                </div>
+                <div class="btn-wrapper">
+                    <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจข้อนี้</button>
+                    <span class="click-count" data-clicks="0">0 ครั้ง</span>
+                </div>
+            </div>
+            <div class="problem">
+                <span class="problem-number">2.</span>
+                <div class="row">3,095,680</div>
+                <div class="row line">507,998 <span class="operator">+</span></div>
+                <div class="input-container">
+                    <input type="text" class="number-input" data-type="number" data-answer="3603678" placeholder="คำตอบ">
+                </div>
+                <div class="btn-wrapper">
+                    <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจข้อนี้</button>
+                    <span class="click-count" data-clicks="0">0 ครั้ง</span>
+                </div>
+            </div>
+            <div class="problem">
+                <span class="problem-number">3.</span>
+                <div class="row">456,009</div>
+                <div class="row line">685,467 <span class="operator">+</span></div>
+                <div class="input-container">
+                    <input type="text" class="number-input" data-type="number" data-answer="1141476" placeholder="คำตอบ">
+                </div>
+                <div class="btn-wrapper">
+                    <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจข้อนี้</button>
+                    <span class="click-count" data-clicks="0">0 ครั้ง</span>
+                </div>
+            </div>
+            <div class="problem">
+                <span class="problem-number">4.</span>
+                <div class="row">295,465</div>
+                <div class="row">265,894 <span class="operator">+</span></div>
+                <div class="row line">253,400</div>
+                <div class="input-container">
+                    <input type="text" class="number-input" data-type="number" data-answer="814759" placeholder="คำตอบ">
+                </div>
+                <div class="btn-wrapper">
+                    <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจข้อนี้</button>
+                    <span class="click-count" data-clicks="0">0 ครั้ง</span>
+                </div>
+            </div>
+            <div class="problem">
+                <span class="problem-number">5.</span>
+                <div class="row">382,567</div>
+                <div class="row">416,453 <span class="operator">+</span></div>
+                <div class="row line">517,500</div>
+                <div class="input-container">
+                    <input type="text" class="number-input" data-type="number" data-answer="1316520" placeholder="คำตอบ">
+                </div>
+                <div class="btn-wrapper">
+                    <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจข้อนี้</button>
+                    <span class="click-count" data-clicks="0">0 ครั้ง</span>
+                </div>
+            </div>
+            <div class="problem">
+                <span class="problem-number">6.</span>
+                <div class="row">6,140,398</div>
+                <div class="row">396,746 <span class="operator">+</span></div>
+                <div class="row line">82,877</div>
+                <div class="input-container">
+                    <input type="text" class="number-input" data-type="number" data-answer="6620021" placeholder="คำตอบ">
+                </div>
+                <div class="btn-wrapper">
+                    <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจข้อนี้</button>
+                    <span class="click-count" data-clicks="0">0 ครั้ง</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-buttons single-btn">
+            <button class="btn-next" onclick="showPage('page-quiz-2')">หน้าต่อไป (ส่วนที่ 2) ➡️</button>
+        </div>
+    </div>
+
+
+    <div id="page-quiz-2" class="container">
+        
+        <div class="quiz-header">
+            <span class="student-name-display">ชื่อเล่น: <span class="displayStudentName"></span></span>
+            <span>📝 ใบงานคณิตศาสตร์ (หน้า 2/3)</span>
+        </div>
+
+        <h2>2. หาผลลัพธ์ของโจทย์ต่อไปนี้แล้วตอบคำถาม</h2>
+        
+        <div class="equation-row">
+            <span>A. 3,609,852 + 5,380,845 + 354,006 = </span>
+            <input type="text" class="large-input number-input" data-type="number" data-answer="9344703">
+            <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจ</button>
+            <span class="click-count" data-clicks="0">0 ครั้ง</span>
+        </div>
+        <div class="equation-row">
+            <span>B. 2,376,873 + 860,029 + 4,530,368 = </span>
+            <input type="text" class="large-input number-input" data-type="number" data-answer="7767270">
+            <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจ</button>
+            <span class="click-count" data-clicks="0">0 ครั้ง</span>
+        </div>
+        <div class="equation-row">
+            <span>C. 2,000,900 + 3,809,050 + 4,065,750 = </span>
+            <input type="text" class="large-input number-input" data-type="number" data-answer="9875700">
+            <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจ</button>
+            <span class="click-count" data-clicks="0">0 ครั้ง</span>
+        </div>
+        <div class="equation-row">
+            <span>D. 6,430,587 + 5,364,961 + 63,138 = </span>
+            <input type="text" class="large-input number-input" data-type="number" data-answer="11858686">
+            <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจ</button>
+            <span class="click-count" data-clicks="0">0 ครั้ง</span>
+        </div>
+        <div class="equation-row">
+            <span>E. 864,576 + 615,842 + 516,326 = </span>
+            <input type="text" class="large-input number-input" data-type="number" data-answer="1996744">
+            <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจ</button>
+            <span class="click-count" data-clicks="0">0 ครั้ง</span>
+        </div>
+
+        <br>
+        
+        <ol class="question-list">
+            <li>ผลลัพธ์ข้อใดมีค่ามากที่สุด 
+                ตอบ <input type="text" class="inline-input" data-type="text" data-answer="D" placeholder="เช่น A">
+                <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจ</button>
+                <span class="click-count" data-clicks="0">0 ครั้ง</span>
+            </li>
+            <li>ผลลัพธ์ข้อใดมีค่าน้อยที่สุด 
+                ตอบ <input type="text" class="inline-input" data-type="text" data-answer="E" placeholder="เช่น A">
+                <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจ</button>
+                <span class="click-count" data-clicks="0">0 ครั้ง</span>
+            </li>
+            <li>ผลลัพธ์ข้อใดบ้างมีค่ามากกว่า 9,344,703 
+                ตอบ <input type="text" class="inline-input" data-type="set" data-answer="C,D" placeholder="เช่น A, B">
+                <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจ</button>
+                <span class="click-count" data-clicks="0">0 ครั้ง</span>
+            </li>
+            <li>ผลลัพธ์ข้อใดบ้างมีค่าน้อยกว่า 9,875,700 
+                ตอบ <input type="text" class="inline-input" style="width: 150px;" data-type="set" data-answer="A,B,E" placeholder="เช่น A, B, C">
+                <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจ</button>
+                <span class="click-count" data-clicks="0">0 ครั้ง</span>
+            </li>
+            <li>ผลลัพธ์ข้อ B กับ E ข้อใดมีค่ามากกว่ากัน 
+                <input type="text" class="inline-input" style="width: 60px;" data-type="text" data-answer="B"> 
+                มากกว่าอยู่เท่าใด 
+                <input type="text" class="inline-input large-input number-input" data-type="number" data-answer="5770526">
+                <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจ</button>
+                <span class="click-count" data-clicks="0">0 ครั้ง</span>
+            </li>
+            <li>ผลลัพธ์ข้อ A กับ D รวมกันเท่ากับเท่าใด 
+                ตอบ <input type="text" class="inline-input large-input number-input" data-type="number" data-answer="21203389">
+                <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจ</button>
+                <span class="click-count" data-clicks="0">0 ครั้ง</span>
+            </li>
+            <li>เรียงลำดับผลลัพธ์ของข้อ B C D E จากมากไปน้อย 
+                ตอบ <input type="text" class="inline-input large-input" data-type="text" data-answer="D,C,B,E" placeholder="เช่น A, B, C, D">
+                <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจ</button>
+                <span class="click-count" data-clicks="0">0 ครั้ง</span>
+            </li>
+            <li>หากนำผลลัพธ์ข้อ A บวกกับ 348,952 จะมีค่ามากกว่าหรือน้อยกว่าผลลัพธ์ข้อ C 
+                ตอบ 
+                <select data-type="text" data-answer="น้อยกว่า">
+                    <option value="">-- เลือกคำตอบ --</option>
+                    <option value="มากกว่า">มากกว่า</option>
+                    <option value="น้อยกว่า">น้อยกว่า</option>
+                </select>
+                <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจ</button>
+                <span class="click-count" data-clicks="0">0 ครั้ง</span>
+            </li>
+        </ol>
+
+        <div class="nav-buttons">
+            <button class="btn-secondary" onclick="showPage('page-quiz-1')">⬅️ ย้อนกลับ</button>
+            <button class="btn-next" onclick="showPage('page-quiz-3')">หน้าต่อไป (ส่วนที่ 3) ➡️</button>
+        </div>
+    </div>
+
+
+    <div id="page-quiz-3" class="container">
+        
+        <div class="quiz-header">
+            <span class="student-name-display">ชื่อเล่น: <span class="displayStudentName"></span></span>
+            <span>📝 ใบงานคณิตศาสตร์ (หน้า 3/3)</span>
+        </div>
+
+        <h2>3. เติม > , < หรือ = ลงในช่องว่าง</h2>
+        
+        <div style="margin-top: 30px;">
+            <div class="comp-item">
+                <span class="problem-number">1.</span>
+                <span class="comp-math">35,629 + 12,356</span>
+                <select class="comp-select" data-type="text" data-answer=">">
+                    <option value="">--</option>
+                    <option value=">">></option>
+                    <option value="<"><</option>
+                    <option value="=">=</option>
+                </select>
+                <span class="comp-math">36,522 + 10,875</span>
+                <div class="btn-wrapper" style="width: auto; margin-top: 0; margin-left: 10px;">
+                    <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจ</button>
+                    <span class="click-count" data-clicks="0">0 ครั้ง</span>
+                </div>
+            </div>
+
+            <div class="comp-item">
+                <span class="problem-number">2.</span>
+                <span class="comp-math">213,558 + 78,624</span>
+                <select class="comp-select" data-type="text" data-answer=">">
+                    <option value="">--</option>
+                    <option value=">">></option>
+                    <option value="<"><</option>
+                    <option value="=">=</option>
+                </select>
+                <span class="comp-math">221,544 + 21,032</span>
+                <div class="btn-wrapper" style="width: auto; margin-top: 0; margin-left: 10px;">
+                    <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจ</button>
+                    <span class="click-count" data-clicks="0">0 ครั้ง</span>
+                </div>
+            </div>
+
+            <div class="comp-item">
+                <span class="problem-number">3.</span>
+                <span class="comp-math">301,462 + 112,620</span>
+                <select class="comp-select" data-type="text" data-answer="=">
+                    <option value="">--</option>
+                    <option value=">">></option>
+                    <option value="<"><</option>
+                    <option value="=">=</option>
+                </select>
+                <span class="comp-math">300,462 + 113,620</span>
+                <div class="btn-wrapper" style="width: auto; margin-top: 0; margin-left: 10px;">
+                    <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจ</button>
+                    <span class="click-count" data-clicks="0">0 ครั้ง</span>
+                </div>
+            </div>
+
+            <div class="comp-item">
+                <span class="problem-number">4.</span>
+                <span class="comp-math">412,463 + 214,323</span>
+                <select class="comp-select" data-type="text" data-answer="<">
+                    <option value="">--</option>
+                    <option value=">">></option>
+                    <option value="<"><</option>
+                    <option value="=">=</option>
+                </select>
+                <span class="comp-math">498,623 + 317,625</span>
+                <div class="btn-wrapper" style="width: auto; margin-top: 0; margin-left: 10px;">
+                    <button class="check-btn-small" onclick="checkSingleAction(this)">ตรวจ</button>
+                    <span class="click-count" data-clicks="0">0 ครั้ง</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="btn-secondary" onclick="showPage('page-quiz-2')">⬅️ ย้อนกลับ</button>
+            <button class="submit-btn" onclick="submitQuiz()">ส่งคำตอบและดูคะแนนสรุป 🏁</button>
+        </div>
+    </div>
+
+
+    <div id="page-summary" class="container">
+        <div class="summary-content">
+            <h1>🎉 ทำแบบฝึกหัดเสร็จสิ้น!</h1>
+            
+            <div class="summary-details">
+                <p><strong>ชื่อเล่น:</strong> <span id="summaryName"></span></p>
+                <p><strong>คะแนนของคุณ:</strong> <span class="score-highlight" id="summaryScore"></span> คะแนน</p>
+                <p style="color: #6c757d; font-size: 18px; margin-top: 15px;">
+                    (กดตรวจคำตอบรายข้อไปทั้งหมด: <span id="summaryClicks"></span> ครั้ง)
+                </p>
+            </div>
+
+            <div style="margin-top: 40px;">
+                <button class="btn-primary" onclick="location.reload()">เริ่มทำใหม่อีกครั้ง</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // สลับหน้าจอ
+        function showPage(pageId) {
+            document.querySelectorAll('.container').forEach(el => el.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0); 
+        }
+
+        // เริ่มทำข้อสอบ
+        function startQuiz() {
+            const nameInput = document.getElementById('studentNameInput').value.trim();
+            if(nameInput === "") {
+                alert("กรุณากรอกชื่อเล่นก่อนครับ");
+                return;
+            }
+            
+            // แสดงชื่อในหัวกระดาษทุกหน้า
+            document.querySelectorAll('.displayStudentName').forEach(el => {
+                el.innerText = nameInput;
+            });
+            
+            showPage('page-quiz-1');
+        }
+
+        // ตรวจความถูกต้อง 1 ช่อง
+        function validateInput(input) {
+            const ansType = input.getAttribute('data-type');
+            const correctAnswer = input.getAttribute('data-answer');
+            let userAnswer = input.value;
+
+            if (userAnswer === "" || userAnswer === "--") {
+                input.className = input.className.replace(' correct', '').replace(' incorrect', '');
+                return false; 
+            }
+
+            let isCorrect = false;
+
+            if (ansType === 'number') {
+                let cleanUser = userAnswer.replace(/,/g, '').replace(/\s+/g, '');
+                if (cleanUser === correctAnswer) isCorrect = true;
+            } else if (ansType === 'set') {
+                let cleanUser = userAnswer.toUpperCase().replace(/\s+/g, '');
+                let arrUser = cleanUser.split(',').filter(x => x).sort().join(',');
+                let arrAns = correctAnswer.toUpperCase().split(',').sort().join(',');
+                if (arrUser === arrAns) isCorrect = true;
+            } else if (ansType === 'text') {
+                let cleanUser = userAnswer.toUpperCase().replace(/\s+/g, '');
+                let cleanAns = correctAnswer.toUpperCase().replace(/\s+/g, '');
+                if (cleanUser === cleanAns) isCorrect = true;
+            }
+
+            if (isCorrect) {
+                input.classList.remove('incorrect');
+                input.classList.add('correct');
+                return true;
+            } else {
+                input.classList.remove('correct');
+                input.classList.add('incorrect');
+                return false;
+            }
+        }
+
+        // กดปุ่มตรวจรายข้อ
+        function checkSingleAction(btnElement) {
+            // ควานหา input ที่อยู่ในข้อเดียวกัน (ใช้ class problem, equation-row, li หรือ comp-item)
+            const container = btnElement.closest('.problem, .equation-row, li, .comp-item');
+            const inputs = container.querySelectorAll('input[data-answer], select[data-answer]');
+            
+            inputs.forEach(input => {
+                validateInput(input);
+            });
+            
+            // เพิ่มตัวนับจำนวนครั้ง
+            const counterSpan = btnElement.nextElementSibling;
+            if (counterSpan && counterSpan.classList.contains('click-count')) {
+                let currentCount = parseInt(counterSpan.getAttribute('data-clicks')) || 0;
+                currentCount++;
+                counterSpan.setAttribute('data-clicks', currentCount);
+                counterSpan.innerText = `${currentCount} ครั้ง`;
+            }
+        }
+
+        // ส่งคำตอบและสรุปผล (รวบรวมคะแนนจากทุกหน้า)
+        function submitQuiz() {
+            if(!confirm("คุณต้องการส่งคำตอบและดูผลคะแนนใช่หรือไม่?")) {
+                return;
+            }
+
+            // เลือก Input ทุกช่องที่มี data-answer จากทั่วทั้งเว็บไซต์
+            const inputs = document.querySelectorAll('input[data-answer], select[data-answer]');
+            let correctCount = 0;
+            let totalCount = inputs.length;
+
+            inputs.forEach(input => {
+                let isCorrect = validateInput(input);
+                if(isCorrect) correctCount++;
+            });
+
+            // รวมจำนวนการคลิกตรวจรายข้อจากทุกหน้า
+            let totalClicks = 0;
+            document.querySelectorAll('.click-count').forEach(span => {
+                totalClicks += parseInt(span.getAttribute('data-clicks')) || 0;
+            });
+
+            // นำข้อมูลไปแสดงที่หน้า 4 (Summary)
+            const studentName = document.getElementById('studentNameInput').value.trim();
+            document.getElementById('summaryName').innerText = studentName;
+            document.getElementById('summaryScore').innerText = `${correctCount} / ${totalCount}`;
+            document.getElementById('summaryClicks').innerText = totalClicks;
+
+            showPage('page-summary');
+        }
+
+        // ให้สามารถกด Enter ที่หน้าแรกเพื่อเข้าสู่แบบฝึกหัดได้เลย
+        document.getElementById("studentNameInput").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                startQuiz();
+            }
+        });
+    </script>
+</body>
+</html>
